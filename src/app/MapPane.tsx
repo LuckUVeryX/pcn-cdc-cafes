@@ -151,8 +151,20 @@ function Focus({ at }: { at: LngLat | null }) {
 }
 
 // A white casing lifts the route off the pale tiles; the green is the one colour the pins don't use.
-const LOOP_CASING: L.PathOptions = { color: "#ffffff", weight: 6, opacity: 0.85, lineCap: "round", lineJoin: "round" }
-const LOOP_LINE: L.PathOptions = { color: "#2e9a5c", weight: 3, opacity: 0.95, lineCap: "round", lineJoin: "round" }
+const LOOP_CASING: L.PathOptions = {
+  color: "#ffffff",
+  weight: 6,
+  opacity: 0.85,
+  lineCap: "round",
+  lineJoin: "round",
+}
+const LOOP_LINE: L.PathOptions = {
+  color: "#2e9a5c",
+  weight: 3,
+  opacity: 0.95,
+  lineCap: "round",
+  lineJoin: "round",
+}
 
 function LoopLines({ loops }: { loops: Loops["features"] }) {
   const lines = useMemo(

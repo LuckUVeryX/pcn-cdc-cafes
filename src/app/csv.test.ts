@@ -4,7 +4,9 @@ import { parsePlaces } from "./csv"
 const HEADER = "name,kind,address,lat,lon,budget_meal\n"
 
 test("reads quoted addresses and the budget flag", () => {
-  const places = parsePlaces(`${HEADER}Wonder Gelato,Ice cream,"Waterloo Street, #01-30",1.298788,103.851967,y\r\n`)
+  const places = parsePlaces(
+    `${HEADER}Wonder Gelato,Ice cream,"Waterloo Street, #01-30",1.298788,103.851967,y\r\n`,
+  )
   expect(places).toEqual([
     {
       id: "1.298788,103.851967,Wonder Gelato",
@@ -18,7 +20,9 @@ test("reads quoted addresses and the budget flag", () => {
 })
 
 test("a bad row names its line", () => {
-  expect(() => parsePlaces(`${HEADER}A,Coffee,x,1.3,103.8,\nB,Tea,x,1.3,103.8,\n`)).toThrow(/row 3: kind "Tea"/)
+  expect(() => parsePlaces(`${HEADER}A,Coffee,x,1.3,103.8,\nB,Tea,x,1.3,103.8,\n`)).toThrow(
+    /row 3: kind "Tea"/,
+  )
   expect(() => parsePlaces(`${HEADER}A,Coffee,x,,103.8,\n`)).toThrow(/row 2: lat and lon/)
 })
 

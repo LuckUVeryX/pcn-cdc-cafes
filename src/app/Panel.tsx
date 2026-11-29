@@ -102,7 +102,13 @@ export function Panel({
       </div>
       <div className="panel-body">
         {failed ? (
-          <button type="button" className="retry" onClick={onRetry} aria-label="Reload places" title="Reload places">
+          <button
+            type="button"
+            className="retry"
+            onClick={onRetry}
+            aria-label="Reload places"
+            title="Reload places"
+          >
             <RefreshCw size={18} strokeWidth={1.9} absoluteStrokeWidth />
           </button>
         ) : rows === null ? (

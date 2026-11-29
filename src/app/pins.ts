@@ -10,9 +10,7 @@ export const pinIcon = (kind: PlaceKind, budgetMeal: boolean, far: boolean): L.D
   const key = `${kind}:${budgetMeal ? "budget" : "plain"}:${far ? "far" : "near"}`
   const cached = cache.get(key)
   if (cached) return cached
-  const badge = budgetMeal
-    ? `<i class="budget" aria-hidden="true">${budgetMark(7)}</i>`
-    : ""
+  const badge = budgetMeal ? `<i class="budget" aria-hidden="true">${budgetMark(7)}</i>` : ""
   // The hit box stays larger than the visible dot so close-zoom taps are easy.
   const box = far ? 22 : 32
   const icon = L.divIcon({

@@ -25,5 +25,4 @@ export const tapAction = (
   others: ReadonlyArray<Pixel>,
   zoom: number,
   maxZoom: number,
-): "zoom" | "open" =>
-  zoom < maxZoom && neighboursWithin(target, others) > 0 ? "zoom" : "open"
+): "zoom" | "open" => (zoom < maxZoom && neighboursWithin(target, others) > 0 ? "zoom" : "open")

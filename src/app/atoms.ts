@@ -30,9 +30,7 @@ export const loopsAtom = runtime.atom(
   ),
 )
 
-export const loopFeaturesAtom = Atom.make((get) =>
-  AsyncResult.map(get(loopsAtom), (loops) => loops.features),
-)
+export const loopFeaturesAtom = Atom.make((get) => AsyncResult.map(get(loopsAtom), (loops) => loops.features))
 
 /** The rider's position. Device state, never written to the URL. */
 export const positionAtom = Atom.make(Option.none<LngLat>())
