@@ -1,9 +1,9 @@
 import type { Place, PlaceKind } from "../contract"
 
-export const KIND_STYLE: Record<PlaceKind, { readonly label: string }> = {
-  coffee: { label: "Coffee" },
-  bakes: { label: "Bakes" },
-  "ice-cream": { label: "Ice cream & desserts" },
+export const KIND_LABEL: Record<PlaceKind, string> = {
+  coffee: "Coffee",
+  bakes: "Bakes",
+  "ice-cream": "Ice cream & desserts",
 }
 
 /** Display order for the chips and the canonical order in the URL. */

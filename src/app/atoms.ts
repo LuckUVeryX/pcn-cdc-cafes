@@ -24,8 +24,7 @@ export const placesAtom = runtime.atom(
 
 export const loopsAtom = runtime.atom(
   fetchText("./loops.geojson").pipe(
-    Effect.flatMap((text) => Effect.try(() => JSON.parse(text) as unknown)),
-    Effect.flatMap(Schema.decodeUnknownEffect(Loops)),
+    Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(Loops))),
     Effect.mapError((cause) => new LoadFailed({ file: "loops.geojson", cause })),
   ),
 )

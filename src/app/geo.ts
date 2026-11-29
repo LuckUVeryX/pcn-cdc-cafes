@@ -30,9 +30,11 @@ export const formatBounds = (bounds: Bounds): string =>
 export const parseBounds = (text: string): Bounds | null => {
   const parts = text.split(",")
   if (parts.length !== 4) return null
-  const numbers = parts.map(Number)
-  if (numbers.some((n) => !Number.isFinite(n))) return null
-  const [minLng, minLat, maxLng, maxLat] = numbers as [number, number, number, number]
+  const minLng = Number(parts[0])
+  const minLat = Number(parts[1])
+  const maxLng = Number(parts[2])
+  const maxLat = Number(parts[3])
+  if (![minLng, minLat, maxLng, maxLat].every(Number.isFinite)) return null
   if (minLng >= maxLng || minLat >= maxLat) return null
   if (minLng < 103.2 || maxLng > 104.5 || minLat < 0.9 || maxLat > 1.7) return null
   return { minLng, minLat, maxLng, maxLat }

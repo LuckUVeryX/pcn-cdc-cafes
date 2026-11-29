@@ -1,14 +1,12 @@
-import { Schema } from "effect"
 import type { PlaceKind } from "../contract"
 import { formatBounds, parseBounds, SINGAPORE, type Bounds } from "./geo"
 import { KINDS } from "./places"
 
-export const Search = Schema.Struct({
-  bbox: Schema.optionalKey(Schema.String),
-  kinds: Schema.optionalKey(Schema.String),
-})
-
-export interface SearchParams extends Schema.Schema.Type<typeof Search> {}
+/** The URL's search params, as `parseSearch` canonicalises them. */
+export interface SearchParams {
+  readonly bbox?: string
+  readonly kinds?: string
+}
 
 const isKind = (token: string): token is PlaceKind => (KINDS as ReadonlyArray<string>).includes(token)
 

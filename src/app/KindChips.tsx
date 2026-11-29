@@ -1,6 +1,6 @@
 import type { PlaceKind } from "../contract"
 import { KindIcon } from "./icons"
-import { KIND_STYLE, KINDS } from "./places"
+import { KIND_LABEL, KINDS } from "./places"
 
 export function KindChips({
   kinds,
@@ -8,7 +8,7 @@ export function KindChips({
   onToggle,
 }: {
   kinds: ReadonlySet<PlaceKind>
-  counts: Record<PlaceKind, number>
+  counts: Readonly<Record<PlaceKind, number>>
   onToggle: (kind: PlaceKind) => void
 }) {
   return (
@@ -20,8 +20,8 @@ export function KindChips({
           className="chip"
           data-kind={kind}
           aria-pressed={kinds.has(kind)}
-          aria-label={`${KIND_STYLE[kind].label}, ${counts[kind]} in view`}
-          title={KIND_STYLE[kind].label}
+          aria-label={`${KIND_LABEL[kind]}, ${counts[kind]} in view`}
+          title={KIND_LABEL[kind]}
           onClick={() => onToggle(kind)}
         >
           <span className="g" aria-hidden="true">

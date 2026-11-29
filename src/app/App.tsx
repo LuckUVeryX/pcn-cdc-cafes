@@ -35,8 +35,6 @@ export function App() {
   const places = useMemo(() => AsyncResult.getOrElse(data, () => NO_PLACES), [data])
   const loops = useMemo(() => AsyncResult.getOrElse(loopData, () => NO_LOOPS), [loopData])
   const position = Option.getOrNull(me)
-  const loading = AsyncResult.isInitial(data)
-  const failed = AsyncResult.isFailure(data)
 
   const selection = useMemo(
     () => select(places, view.bounds, view.kinds, position),
@@ -109,10 +107,9 @@ export function App() {
         </div>
       </MapPane>
       <Panel
-        rows={loading || failed ? null : selection.rows}
-        counts={selection.counts}
+        loadStatus={data._tag}
+        selection={selection}
         kinds={view.kinds}
-        failed={failed}
         hovered={hoveredId}
         onToggle={toggle}
         onHover={hover}
