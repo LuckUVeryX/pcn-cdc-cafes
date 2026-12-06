@@ -13,6 +13,8 @@ const Search = Schema.Struct({ bbox: Schema.optional(Schema.String), kinds: Sche
 export const Message = UiSchema.TaggedEnum({
   Moved: { bounds: BoundsSchema },
   Hovered: { id: Schema.NullOr(Schema.String) },
+  Selected: { id: Schema.String },
+  Dismissed: {},
   ToggledKind: { kind: PlaceKind },
   ToggledPanel: {},
   RequestedLocation: {},
@@ -110,6 +112,7 @@ export const App = Html.component({
     status: Schema.Literals(["loading", "success", "failure"]),
     me: Schema.NullOr(LngLat),
     hovered: Schema.NullOr(Schema.String),
+    selected: Schema.NullOr(Schema.String),
     geo: Schema.Literals(["idle", "asking", "denied"]),
   }),
   message: Message,
@@ -124,6 +127,7 @@ export const App = Html.component({
         status: "loading",
         me: null,
         hovered: null,
+        selected: null,
         geo: "idle",
       })
         .run(Load.make())
@@ -131,27 +135,39 @@ export const App = Html.component({
     update: {
       Moved: ($, { bounds }) => {
         const search = { ...$.model.search, bbox: formatBounds(bounds) }
-        return $.evolve({ search }).run(SaveUrl.make({ search }))
+        return $.evolve({ search, selected: visibleSelection($.model.selected, $.model.places, search) }).run(
+          SaveUrl.make({ search }),
+        )
       },
       Hovered: ($, { id }) => $.evolve({ hovered: id }),
+      Selected: ($, { id }) => $.evolve({ selected: id }),
+      Dismissed: ($) => $.evolve({ selected: null }),
       ToggledKind: ($, { kind }) => {
         const kinds = toggleKind(toView($.model.search).kinds, kind)
         const search = {
           ...($.model.search.bbox ? { bbox: $.model.search.bbox } : {}),
           ...(kinds ? { kinds } : {}),
         }
-        return $.evolve({ search }).run(SaveUrl.make({ search }))
+        return $.evolve({ search, selected: visibleSelection($.model.selected, $.model.places, search) }).run(
+          SaveUrl.make({ search }),
+        )
       },
       ToggledPanel: ($) => $.evolve({ collapsed: !$.model.collapsed }),
       RequestedLocation: ($) => $.evolve({ geo: "asking" }).run(Locate.make()),
       Located: ($, { point }) => $.evolve({ me: point, geo: "idle" }),
       LocationDenied: ($) => $.evolve({ geo: "denied" }).run(ResetGeo.make()),
       ResetLocation: ($) => $.evolve({ geo: "idle" }),
-      Loaded: ($, { places }) => $.evolve({ places, status: "success" }),
+      Loaded: ($, { places }) =>
+        $.evolve({
+          places,
+          status: "success",
+          selected: visibleSelection($.model.selected, places, $.model.search),
+        }),
       LoadedLoops: ($, { loops }) => $.evolve({ loops }),
       Failed: ($) => $.evolve({ status: "failure" }),
       Retried: ($) => $.evolve({ status: "loading" }).run(Load.make()).run(LoadLoops.make()),
-      Navigated: ($, { search }) => $.evolve({ search }),
+      Navigated: ($, { search }) =>
+        $.evolve({ search, selected: visibleSelection($.model.selected, $.model.places, search) }),
     },
     view: (h, model) => {
       const view = toView(model.search)
@@ -242,11 +258,16 @@ export const App = Html.component({
                 loops: model.loops,
                 me: model.me,
                 hovered: model.hovered,
+                selected: model.selected,
               }).pipe(
                 Mount.map((event) =>
                   event.kind === "move"
                     ? Message.Moved({ bounds: event.bounds })
-                    : Message.Hovered({ id: event.id }),
+                    : event.kind === "hover"
+                      ? Message.Hovered({ id: event.id })
+                      : event.kind === "select"
+                        ? Message.Selected({ id: event.id })
+                        : Message.Dismissed(),
                 ),
               ),
             ),
@@ -315,3 +336,13 @@ export const App = Html.component({
       Layer.mergeAll(Load.layer, LoadLoops.layer, SaveUrl.layer, Locate.layer, ResetGeo.layer),
     ),
   )
+
+export const visibleSelection = (
+  id: string | null,
+  places: ReadonlyArray<typeof Place.Type>,
+  search: typeof Search.Type,
+) => {
+  if (id === null) return null
+  const view = toView(search)
+  return select(places, view.bounds, view.kinds, null).rows.some(({ place }) => place.id === id) ? id : null
+}
