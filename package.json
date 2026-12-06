@@ -12,9 +12,9 @@
     "serve": "bun scripts/serve.ts"
   },
   "dependencies": {
-    "@effect/atom-react": "4.1.7",
+    "@effect/atom-react": "4.2.0",
     "@tanstack/react-router": "1.170.46",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "leaflet": "1.9",
     "lucide-react": "1.83.0",
     "react": "19.3.1",
