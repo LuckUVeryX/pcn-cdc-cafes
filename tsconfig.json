@@ -6,11 +6,11 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["bun"],
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "resolveJsonModule": true,
     "noEmit": true,
-    "skipLibCheck": true,
-    "jsx": "react-jsx"
+    "skipLibCheck": true
   },
   "include": ["src", "scripts"]
 }

@@ -4,8 +4,8 @@ import { KINDS } from "./places"
 
 /** The URL's search params, as `parseSearch` canonicalises them. */
 export interface SearchParams {
-  readonly bbox?: string
-  readonly kinds?: string
+  readonly bbox?: string | undefined
+  readonly kinds?: string | undefined
 }
 
 const isKind = (token: string): token is PlaceKind => (KINDS as ReadonlyArray<string>).includes(token)
