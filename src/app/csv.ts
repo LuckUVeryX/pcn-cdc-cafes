@@ -39,14 +39,13 @@ export const parseCsv = (text: string): Array<Array<string>> => {
   return rows
 }
 
-/** Reads data/places.csv. A bad row throws with its line number rather than dropping a place silently. */
+/** Reads data/places.csv. A bad row throws with its line number rather than dropping a place silently. A repeated place keeps its first row. */
 export const parsePlaces = (text: string): Array<Place> => {
   const [header = [], ...rows] = parseCsv(text.replace(/^﻿/, ""))
   const at = Object.fromEntries(header.map((name, index) => [name.trim().toLowerCase(), index]))
   const missing = COLUMNS.filter((name) => at[name] === undefined)
   if (missing.length > 0) throw new Error(`places.csv has no ${missing.join(", ")} column`)
-  const seen = new Map<string, number>()
-  return rows.map((row, index) => {
+  const places = rows.map((row, index) => {
     const cell = (name: (typeof COLUMNS)[number]) => (row[at[name]!] ?? "").trim()
     const fail = (detail: string) => new Error(`places.csv row ${index + 2}: ${detail}`)
     const name = cell("name")
@@ -58,12 +57,8 @@ export const parsePlaces = (text: string): Array<Place> => {
     if (cell("lat") === "" || cell("lon") === "" || !Number.isFinite(lat) || !Number.isFinite(lon)) {
       throw fail("lat and lon must be numbers")
     }
-    const id = `${lat},${lon},${name}`
-    const firstRow = seen.get(id)
-    if (firstRow !== undefined) throw fail(`duplicate place from row ${firstRow}`)
-    seen.set(id, index + 2)
     return {
-      id,
+      id: `${lat},${lon},${name}`,
       name,
       kind,
       point: [lon, lat] as const,
@@ -71,4 +66,6 @@ export const parsePlaces = (text: string): Array<Place> => {
       budgetMeal: cell("budget_meal").toLowerCase() === "y",
     }
   })
+  const seen = new Set<string>()
+  return places.filter((place) => !seen.has(place.id) && seen.add(place.id))
 }
