@@ -45,6 +45,7 @@ export const parsePlaces = (text: string): Array<Place> => {
   const at = Object.fromEntries(header.map((name, index) => [name.trim().toLowerCase(), index]))
   const missing = COLUMNS.filter((name) => at[name] === undefined)
   if (missing.length > 0) throw new Error(`places.csv has no ${missing.join(", ")} column`)
+  const seen = new Map<string, number>()
   return rows.map((row, index) => {
     const cell = (name: (typeof COLUMNS)[number]) => (row[at[name]!] ?? "").trim()
     const fail = (detail: string) => new Error(`places.csv row ${index + 2}: ${detail}`)
@@ -57,8 +58,12 @@ export const parsePlaces = (text: string): Array<Place> => {
     if (cell("lat") === "" || cell("lon") === "" || !Number.isFinite(lat) || !Number.isFinite(lon)) {
       throw fail("lat and lon must be numbers")
     }
+    const id = `${lat},${lon},${name}`
+    const firstRow = seen.get(id)
+    if (firstRow !== undefined) throw fail(`duplicate place from row ${firstRow}`)
+    seen.set(id, index + 2)
     return {
-      id: `${lat},${lon},${name}`,
+      id,
       name,
       kind,
       point: [lon, lat] as const,

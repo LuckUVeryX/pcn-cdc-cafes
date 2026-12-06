@@ -215,9 +215,9 @@ export const App = Html.component({
             : selection.rows.length === 0
               ? h.div.class("void").children(kindIcon("coffee", 28))
               : h.div.class("list").children(
-                  selection.rows.map(({ place, distanceM }, index) =>
+                  selection.rows.map(({ place, distanceM }) =>
                     h.a
-                      .key(`${place.id}:${index}`)
+                      .key(place.id)
                       .class("row")
                       .attrs({
                         "data-kind": place.kind,
