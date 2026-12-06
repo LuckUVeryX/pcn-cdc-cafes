@@ -29,3 +29,9 @@ test("a bad row names its line", () => {
 test("a missing column is reported", () => {
   expect(() => parsePlaces("name,kind\nA,Coffee\n")).toThrow(/address, lat, lon, budget_meal/)
 })
+
+test("a duplicate place names both rows", () => {
+  expect(() =>
+    parsePlaces(`${HEADER}A,Coffee,x,1.3,103.8,\nB,Bakes,x,1.4,103.9,\nA,Bakes,y,1.30,103.80,y\n`),
+  ).toThrow(/row 4:.*row 2/)
+})
