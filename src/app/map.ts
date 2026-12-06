@@ -172,15 +172,13 @@ export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElem
         card.href = mapsUrl(place)
         card.target = "_blank"
         card.rel = "noopener noreferrer"
+        card.setAttribute("aria-label", `${place.name}, open in Google Maps`)
         const name = document.createElement("strong")
         name.textContent = place.name
         const kind = document.createElement("span")
         kind.className = "place-preview-kind"
         kind.textContent = KIND_LABEL[place.kind] + (place.budgetMeal ? " · Budget meal" : "")
-        const action = document.createElement("span")
-        action.className = "place-preview-action"
-        action.textContent = "Open in Google Maps ↗"
-        card.append(name, kind, action)
+        card.append(name, kind)
         popup = L.popup({
           closeButton: false,
           closeOnClick: false,
