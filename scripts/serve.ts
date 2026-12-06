@@ -1,6 +1,5 @@
-// Serves dist/ the way a static host does. `bun ./index.html` cannot be used for dev:
-// TanStack Router's development-only code crashes under Bun's HTML dev bundler, and that
-// server answers every unknown path, including ./places.csv, with index.html.
+// Serves dist/ the way a static host does, without falling back to index.html
+// for missing data files.
 // BASE_PATH (for example /pcn-cdc-cafes/) mimics a GitHub Pages project site.
 import { join, normalize } from "node:path"
 
