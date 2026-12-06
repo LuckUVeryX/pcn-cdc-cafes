@@ -4,7 +4,7 @@ import type L from "leaflet"
 import { LngLat, LoopFeature, Place } from "../contract"
 import { DENSE_ZOOM_STEP, tapAction } from "./dense"
 import { sameBounds, type Bounds } from "./geo"
-import { mapsUrl } from "./places"
+import { KIND_LABEL, mapsUrl } from "./places"
 
 export const BoundsSchema = Schema.Struct({
   minLng: Schema.Number,
@@ -19,6 +19,7 @@ const args = {
   loops: Schema.Array(LoopFeature),
   me: Schema.NullOr(LngLat),
   hovered: Schema.NullOr(Schema.String),
+  selected: Schema.NullOr(Schema.String),
 }
 
 // The tiles paint the sea at #cbcbcb, but a CSS fill of that value renders a shade
@@ -47,7 +48,12 @@ const readBounds = (map: L.Map): Bounds => {
 }
 
 export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElement, initial, changes) =>
-  Stream.callback<{ kind: "move"; bounds: Bounds } | { kind: "hover"; id: string | null }>(
+  Stream.callback<
+    | { kind: "move"; bounds: Bounds }
+    | { kind: "hover"; id: string | null }
+    | { kind: "select"; id: string }
+    | { kind: "dismiss" }
+  >(
     Effect.fnUntraced(function* (queue) {
       const { default: L } = yield* Effect.promise(() => import("leaflet"))
       const { FAR_ZOOM, meIcon, pinIcon } = yield* Effect.promise(() => import("./pins"))
@@ -76,6 +82,9 @@ export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElem
       let previousMe = initial.me
       let far = map.getZoom() < FAR_ZOOM
       const markers = new Map<string, L.Marker>()
+      const hoverable = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      let popup: L.Popup | null = null
+      let popupId: string | null = null
       const loops = L.layerGroup().addTo(map)
       const cover = L.polygon(INSET_COVER, {
         interactive: false,
@@ -115,7 +124,7 @@ export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElem
             riseOnHover: true,
           }).addTo(map)
           marker.getElement()?.setAttribute("aria-label", place.name)
-          if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          if (hoverable) {
             const label = document.createElement("span")
             label.textContent = place.name
             marker.bindTooltip(label, {
@@ -139,15 +148,59 @@ export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElem
                 Math.min(zoom + DENSE_ZOOM_STEP, map.getMaxZoom()),
                 { duration: 0.35 },
               )
-            } else window.open(mapsUrl(place), "_blank", "noopener,noreferrer")
+            } else if (hoverable) window.open(mapsUrl(place), "_blank", "noopener,noreferrer")
+            else Queue.offerUnsafe(queue, { kind: "select", id: place.id })
           })
           markers.set(place.id, marker)
         }
         for (const [id, marker] of markers) {
-          marker.setZIndexOffset(id === current.hovered ? 1000 : 0)
-          marker.getElement()?.firstElementChild?.classList.toggle("is-hot", id === current.hovered)
+          const hot = id === current.hovered || id === current.selected
+          marker.setZIndexOffset(hot ? 1000 : 0)
+          marker.getElement()?.firstElementChild?.classList.toggle("is-hot", hot)
         }
       }
+      const updatePopup = () => {
+        if (popupId === current.selected) return
+        popup?.remove()
+        popup = null
+        popupId = current.selected
+        const place = current.places.find((item) => item.id === current.selected)
+        if (!place) return
+        const card = document.createElement("a")
+        card.className = "place-preview"
+        card.dataset.kind = place.kind
+        card.href = mapsUrl(place)
+        card.target = "_blank"
+        card.rel = "noopener noreferrer"
+        const name = document.createElement("strong")
+        name.textContent = place.name
+        const kind = document.createElement("span")
+        kind.className = "place-preview-kind"
+        kind.textContent = KIND_LABEL[place.kind] + (place.budgetMeal ? " · Budget meal" : "")
+        const action = document.createElement("span")
+        action.className = "place-preview-action"
+        action.textContent = "Open in Google Maps ↗"
+        card.append(name, kind, action)
+        popup = L.popup({
+          closeButton: false,
+          closeOnClick: false,
+          autoPanPaddingTopLeft: [12, 70],
+          autoPanPaddingBottomRight: [12, 12],
+          className: "place-popup",
+          offset: [0, -12],
+          maxWidth: 260,
+        })
+          .setLatLng([place.point[1], place.point[0]])
+          .setContent(card)
+          .on("remove", () => {
+            if (popupId !== current.selected) return
+            popup = null
+            popupId = null
+            Queue.offerUnsafe(queue, { kind: "dismiss" })
+          })
+          .openOn(map)
+      }
+      map.on("click", () => Queue.offerUnsafe(queue, { kind: "dismiss" }))
       let anchor: { centre: L.LatLng; zoom: number } | null = null
       let resizedAt = 0
       let frame = 0
@@ -204,6 +257,7 @@ export const AttachMap = Mount.makeStream("AttachMap", { args }, (node: HTMLElem
             updateLoops()
           }
           updatePins()
+          updatePopup()
           if (next.me !== previousMe) {
             previousMe = next.me
             me?.remove()

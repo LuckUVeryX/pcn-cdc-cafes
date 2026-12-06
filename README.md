@@ -4,7 +4,7 @@ A map of Singapore cafes that take CDC vouchers and are within 1 km of a Park Co
 
 Live at <https://luckuveryx.github.io/pcn-cdc-cafes/>.
 
-Pan the map to where you want to ride. The list shows the places in view, nearest first. Tap a dot or a row to open the place in Google Maps.
+Pan the map to where you want to ride. The list shows the places in view, nearest first. Tap a row to open the place in Google Maps. On a phone, tap a dot to see the place, then tap its card to open it in Google Maps. On a computer, hover a dot to see its name and click it to open Google Maps.
 
 ## Data
 
